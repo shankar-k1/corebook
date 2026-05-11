@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Corebook — Africa Operational Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;600&family=Inter:wght@300;400;600;700&family=DM+Mono:wght@300;400;500&family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f5f8fa;
+      --surface: #ffffff;
+      --surface2: #f1f5f9;
+      --surface3: #e2e8f0;
+      --border: #e2e8f0;
+      --green: #00a853;
+      --blue: #0076d0;
+      --yellow: #c47900;
+      --purple: #7c3aed;
+      --text: #0f172a;
+      --text2: #475569;
+      --text3: #94a3b8;
+      --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+      --shadow-md: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+      --sans: 'Sora', sans-serif;
+      --mono: 'DM Mono', monospace;
+      --side-bg: #eaeff2;
+    }
+
+    body.theme-midnight {
+      --bg: #0b0f1a; --surface: #1e293b; --surface2: #334155; --surface3: #475569; --border: #334155;
+      --text: #f8fafc; --text2: #cbd5e1; --text3: #94a3b8; --side-bg: #0b0f1a; --shadow: 0 4px 12px rgba(0,0,0,0.5);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.3s;
+    }
+
+    /* HEADER */
+    .hdr {
+      height: 60px;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.5rem;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow);
+      flex-shrink: 0;
+    }
+
+    .hdr-logo img { height: 28px; }
+
+    .hdr-right { display: flex; align-items: center; gap: 0.8rem; }
+
+    .badge-v2 {
+      font-family: var(--mono);
+      font-size: 0.55rem;
+      letter-spacing: 0.1em;
+      background: var(--surface2);
+      padding: 4px 8px;
+      border-radius: 4px;
+      color: var(--text3);
+    }
+
+    /* LAYOUT */
+    .layout { display: flex; flex: 1; overflow: hidden; }
+
+    /* SIDEBAR */
+    .side {
+      width: 260px;
+      background: var(--side-bg);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .side-scroll { flex: 1; overflow-y: auto; padding: 1.5rem 1rem; }
+
+    .side-title {
+      font-size: 0.6rem;
+      font-family: var(--mono);
+      color: var(--text3);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+      padding-left: 0.5rem;
+    }
+
+    .stat-ring {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 1rem 0.8rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-item { text-align: center; flex: 1; }
+    .stat-val { font-size: 1rem; font-weight: 800; color: var(--text); }
+    .stat-lab { font-size: 0.45rem; font-family: var(--mono); color: var(--text3); margin-top: 2px; }
+
+    /* NAV ITEMS */
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 0.8rem;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.15s;
+      margin-bottom: 0.5rem;
+    }
+
+    .nav-item:hover { background: var(--surface2); }
+    .nav-item.active { background: var(--surface2); border: 1px solid var(--border); }
+
+    .nav-left { display: flex; align-items: center; gap: 0.7rem; }
+    .nav-icon { font-size: 1.1rem; }
+    .nav-name { font-size: 0.85rem; font-weight: 700; color: var(--text2); }
+    .pill { background: var(--surface2); border: 1px solid var(--border); padding: 2px 8px; border-radius: 99px; font-size: 0.65rem; font-weight: 800; color: var(--green); }
+
+    /* CONTENT */
+    .main { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+
+    /* BANNER */
+    .banner {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 1.5rem 2rem;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      gap: 2rem;
+      flex-shrink: 0;
+    }
+
+    .b-card { border-right: 1px solid var(--border); }
+    .b-card:last-child { border-right: none; }
+    .b-lab { font-size: 0.65rem; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+    .b-val { font-size: 2.2rem; font-weight: 900; margin-bottom: 0.2rem; line-height: 1; }
+    .b-sub { font-size: 0.8rem; font-weight: 600; color: #64748b; }
+    .banner .blue .b-val { color: var(--blue); }
+    .banner .green .b-val { color: var(--green); }
+    .banner .yellow .b-val { color: var(--yellow); }
+
+    /* GRID AREA */
+    .grid-area { padding: 2rem; flex: 1; position: relative; }
+
+    .acc-detail {
+      background: var(--bg);
+      z-index: 500;
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+    }
+
+    .det-hdr {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+
+    .status-badge { padding: 2px 8px; border-radius: 4px; font-size: 0.65rem; font-weight: 700; }
+
+    .sec {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+    }
+
+    .svc-tbl { width: 100%; border-collapse: collapse; }
+    .svc-tbl th {
+      padding: 1rem; text-align: left; font-size: 0.55rem; font-family: var(--mono);
+      text-transform: uppercase; color: var(--text3); background: var(--surface2);
+      white-space: nowrap;
+    }
+    .svc-tbl td { padding: 1rem; font-size: 0.85rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+
+    .acc-badge {
+      width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; font-weight: 800; color: #fff;
+    }
+
+    /* THEME TRIGGER */
+    .theme-trigger { padding: 1.5rem; border-top: 1px solid var(--border); display: flex; gap: 1rem; }
+    .theme-btn {
+      width: 32px; height: 32px; border-radius: 50%; background: var(--surface); border: 2px solid var(--border);
+      display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.3s;
+    }
+    .theme-btn:hover { border-color: var(--green); }
+
+    /* AUTH */
+    .auth-overlay {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8); z-index: 9999;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .auth-box { background: var(--surface); padding: 2.5rem; border-radius: 16px; width: 380px; text-align: center; }
+    .auth-box input { width: 100%; padding: 0.8rem; margin-bottom: 1rem; border: 1px solid var(--border); border-radius: 8px; }
+    .auth-btn { width: 100%; padding: 0.8rem; background: var(--green); color: #fff; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+  <div class="auth-overlay" id="authOverlay" style="display:none !important">
+    <div class="auth-box">
+      <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAABMCAYAAADEDJ1GAAAMpElEQVR4AezdT5YjxREG8OqZ8c7veXjGa8MJbJZe8IATYJ8AfALkEwAnoDkBcALbJxgPPoDxCYz35jHe42nnT6PQROdUlaqkklrqSb0KRf6JjIz88qtUVqla/aA7zevj0s1nFyirErPY3y/6cZFzO8R2KbiK9ej4nYrQX5WRfHqB8kWJWexPiv6xyD+KIPlbRZ/DIbZLwVWsR8fsVIQ++kBO1MFvSz9I/q+iTdC5ELuE0w4INEJDYT/xEWrl/v1+zVurYyDQCH0YqlboPxcXPvaLasddI9AIvcwMuDCzt17G21G8vB5OG6GXm2ertD32ch6bp9kINELPhmywgdt6LhQHDVrF8RFohF4WYyu0i8VlvTZvkxFohJ4M1WRDW4/Jxs1wWQQaoZfFkzd3PnyzKN3kxAg0Qndd14P5N6XsyyKfF5F+WvQ/i0w9Pppq2OyWRaARuh9P+2C34dyOk7bi2h+/Ucz/UATJnxU9dLQvW4aQOXJ5I/Q8gJH4L6UJkr9d9B+LfF+kPtzxcALU5S1/ZAQaofcHGLm/Ls2HiG1VL9XtOCUCjdDLoI3YHxRX9t1FrQ8Xh+tEezsdAo3Qy2Ft62HfbY8t3Qi9HLaTPe0g9GQ/zfAlAvbYVmvPT78sbamTINAIfRyYrdAuGI/jvXkdRKARehCaVnGJCDRCX+KstZgHEWiEHoSmVVwiAo3Qlzhrx4j5nvhshL4nE9mG8QKBRugXOLT3e4JAI/Q9mcg2jBcINEK/wKG93xMEGqHvyUS2YbxAoBH6BQ5j763ughBohL6byWqPlh4J90boIwG7w60/pPUbeTvMWvVcBBqh5yK2jP2/ixuPmvrRx/aYaQFjqaMReikk5/n5bmOOzEhttZbeFDe1LwKN0Psid1g7j5dmD1Zrv2TqbxUbsTMyM9OHEXpmZ818i8DftqmXCUT2U2J+VJ1uF44vsZmcaoSeDNWihv7Ato/UOvEX41ZqK7btiJ/rtYIjOEF8Is2+SUKgETqBceKkH6/Z1SXi+o0Pe2wEJ0hOpHe1f+3qG6HvbsqvS9dW6qLasRQCjdBLITnfDzL/dX6z1mIMgUboMXSOX+enxhD7+D0d2MOlNG+EvtuZcvvOD0LebRT3qPdG6LufTHvpoTsedx/dhUXQCH0eE+bXluLbw/OI6EKjaIQ+j4mzj/ZrS3516TwiutAoGqHPZ+KQ2kr9pxKSvXVR7ZiLQCP0XMResV+8wJ7aau1isRF7JrynIrR/5+CRyUuQKd/gzYR5tjkiu6Xnt6eR26rtnrXYLgHDvhjFPhuIuQ1ORWi/Zu9r3EuQc3tGwh0Qq7avwMV2CRj2xSj2ufycbX8qQs8OrDVoCOyDQCP0Pqi1NmeLAEJ7asvTW57DPeRjQVt+CF9nO+hNYB7LFCvxuOamuKlLRgChEdGeJ/a5+46HjxC+un0dnajdO6WfiJcu2fnH4yerx29+u1q9+XT1Gfnlt6vBk6PYvrW2ebq6Lnb2xPM7bC1GEUDoUYNWOY7AowfdqrvqvugedJ+Sq6vuq0Jwzy939etnD7v31zYPuk+uum7VtdfiCDRCHwhpIfCrq/tVt/rVk9UlfEodOPrza94IfaQ5ef6w++RIrpvbEQR2Edrft400X7TqlH0tGnhy5uvrdbas3B/bM68z7e1kCPQR2kWiOx83JQr/msxdAL/0U7KLHvrx1838R1+0OySDF1Y9ETgRxBd+wschK+Sq9AMD0rsfLvWvHFfPO9/mbcsfPuzEtc3vmYCFOMyFsdHyWdj0ubcdCjtjgpV8+DEHfe2ijN+w14bIKw8bekz0CYc8P8bgLpP4xtqqc/GsTyLe8MeHeAgerX3VhP6weIiGJbk+GPoadvLErluNv/GlH8Dwn63tPQXIJpf3pbV1AohPOmz48O3aPk+viUnfwCPl+i3cjuuyzQCub/bWhgus0uKAhThMJL+0fJb3VPRItvlNqYe5spLs+MmYddVLvyTso1peOZJG2ZDmX5/1/OgbUZH8o6HGm3Jzqc+Q8MfHxqQzZ8of14TWSTfwcoZzOlA9q1iQ0cD3/la2+rt+/QEk7Pq0QWQbH/n8hW0edJSNab7yRMUzFWNt6rrPc8GjR53Jz0VT0+YCBmH/ZUnwLaaSvHXU2N2q3GT4y7hvinsVDJAkKs2PvnM/SLqLD2yiT3PTNwYLz9R58qkb/iK20OZuVRNapaDdo32jZAyiqO0BlG3mgMR/S1v9fFC0QPgFjodxStH2ULbNVAlttI1iYGmvjN5ndUY+7flEHPGZCPlJ8p93r63QJOzff/Pvq7FxhF2tM6HMw6oYIIi5iZho8/R1qdt1BGng7p+CwivHmdvXfcNa38bxTTJE/JS9lWSbV19Y5jHAVwNxKZfeJWzZwMMcGwcMlJEPa0LrRCD+eoKhQdCMiS0JfagASD81oPrPK2yQq68/PqJcO6BErPKeLc42YTukTY6Y1PNjAviRnysA37a5uenyxG7LdyR+keozTmKLuEzwGEbJxTqpnTE6AeAlv65IbzALn/rCgVTdadttXkOrpWp+aOIk+k5iI/xa9TfZbsxPV708eSgmsYsln2Bv1YS+NREbR7cabMqWVjExAeQU//aEYefx1EhnDbicH0rrF0hRDweARX6WrlfpPffSPsWiX/hEmq7zyqaIk3yXXSYXDJwAWWAVPsSR81FO5/lxAZd9SLMJybZR1qfFc11V5BPllT10ZbvO1qQYGsDaeMabQdkDGyxxgUB+PdFHjiMPamLzW2b1CnqoP86dFF0nVeShbxSLnnHkGFwcwsuYpWmuTHC2UzYm9Vz22YZvdchtjrLYlqnbJbYEYWO1zj6k7YejfjFdr9B9jmsQ6nxfm11lPt4NyiQ5y3fZ99Xv267Pl/1kHtfUSevztS57ZZV+0H1UboHMidlKFDEhGbyc8LYK6z7Km7iLurPDCRUxHhLE0CfsbJ9TCA3M7PjQAfCXP95dvNmvOqPJ1BUnxzF1Vc/jyGm+8opax5ht56Szz8c3D7o5q5JVLU4A8eV+5e0lkT6XL502F+ZkSPIF6ljf9rpDPpQb61j7yXU1ofv2MrnMACc7HzDMwZsY+zoXPc52omyg6a1itlFgpY901kGIXDaURo48PuRD7CH7neWvrNI33Rx/PsW68oKHOxlOelf1NBKIt1QvfmQMxAvnIRHbUABz/Az5mF1eE9rHWQDJmXwmSw5S/aFSAwJAMsWvK+ew00askaeNw7dR0lPFqhe2Tgb71cjvq/MqPceHMbEXh9toSOXENwc1buyWEv7Dl75rXHNdxBhlWWc/OGQ/nusjPeYjbCbrmtAa2g7Yq/kGrp7QfMeD7T6SB2owiGewVm77RGVT/NqqZDuxam//+2OpMI6pvor5+kCY7FdMJmNduc9bvUrP8JFxMiZzQoytbMc78wO7GS4nmcKAhDFc9e+kIggOZ7FIh12tfYLkE0+b7Ee9Mn7gXLffK58JrfMAERGQLDt1AZIHmuvmpPVhtYk2iGdyrKb6FUfUjWmx1Ksf8gHdyqJtvqctP0Ws0jkGkxD+prTvs6nj7LOpy2wv6rKcNz+wQ4pcvkS6xgCmcCAIDuddmMAwj5t99mNLx4942dIHC0KHMySzP+tbhZF57GwUSPip0/JZ2OlHf7lcWj/21NJTxIQCrc+XLQkAh/xY6aJOTJHmi8/IO8mQJ/K39POb7mXb/3X53nEXr80qnX12N1edE7sbeeXV16eG9gRGYoymSEEin3W2U/4yVrlhEZsLPhgOWamzyg7VK1fvxKzjUEfE4wuWofqwoQl7Oksue4bQLjAIkqlEAnnEEowLkl1k1gHQ2WpLlA2JAbABWt2PlVcdQdghH1HOhq34xcufOEyyfsKu1vrWjgA+18vzoY4WU67fpn9473r106PubSK9ragShdSfFbli99PPuzd+ePd6DFMfwYQXYzAm4yTaiV1diJMu0lmLW/wxDvOb68fS+oWhtoEtfPXNpzo2Yz7UxR0O7YyDDyLPj3GO+bkuTthFHCV767jFO4Q2SA7psJRnKJhcHvVDmq229JBNLrcS9PXDB8m2u9ImT7z8Te1fH6TPNx/q6L76bdmz311/T7YFIwl2z9653uUTWcJLn62P76in+2yUE3WTxsG4R7QNbOFrzvjsMR0t0s7c8EHkRxukSv2Jg07F26TydT1Cb0tb4mwQMDkRjO1O7FsR3Seo642oZzuHHNHuXupG6POcViuZVSeis81w8UdcmCF51NlXI3Xkz1CfLqRG6NNhPacnBLXH7LtADz8uyuxtfXxH2WuvG6HPlwJIbXvhL2aQG3mJtIsk2w972/MdwR1E9n8AAAD//6N0xYEAAAAGSURBVAMAuL0atjENjDoAAAAASUVORK5CYII=" alt="Logo" style="height:30px; margin-bottom:2rem">
+      <input type="text" id="loginUser" placeholder="Username">
+      <input type="password" id="loginPass" placeholder="Password">
+      <button class="auth-btn" onclick="doLogin()">Sign In</button>
+      <div id="loginErr" style="color:red; margin-top:1rem; font-size:0.8rem"></div>
+    </div>
+  </div>
+
+  <header class="hdr">
+    <div class="hdr-left"><div class="hdr-logo"><img src="data:image/png;base64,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" alt="BlacknGreen"></div></div>
+    <div class="hdr-right">
+      <div class="badge-v2">AFRICA REGION</div>
+      <button id="hdr-overview" class="btn-hdr" style="padding: 5px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface2); color: var(--text2); cursor: pointer; display: flex; align-items: center; gap: 6px;" onclick="showOverview()">
+        <span>📊</span> <span>Overview</span>
+      </button>
+      
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="side">
+      <div class="side-scroll">
+        <div class="side-title">Africa Accounts</div>
+        <div style="padding-bottom: 1rem">
+          <input type="text" id="accSearch" placeholder="Search accounts..." oninput="renderSideNav()" 
+            style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:0.75rem;">
+        </div>
+        
+        <div class="stat-ring">
+          <div class="stat-item"><div class="stat-val" id="cnt-acc">0</div><div class="stat-lab">ACCOUNTS</div></div>
+          <div class="stat-item"><div class="stat-val" id="cnt-svc">0</div><div class="stat-lab">SERVICES</div></div>
+        </div>
+
+        <div id="sideNav" style="flex:1"></div>
+      </div>
+
+      <div class="theme-trigger">
+        <div class="theme-btn" onclick="setTheme('arctic')" title="Light">☀️</div>
+        <div class="theme-btn" onclick="setTheme('midnight')" title="Dark">🌙</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section class="banner">
+        <div class="b-card blue">
+          <div class="b-lab">Total Accounts</div>
+          <div class="b-val" id="kpi-acc">0</div>
+          <div class="b-sub">Africa Region</div>
+        </div>
+        <div class="b-card green">
+          <div class="b-lab">Active Services</div>
+          <div class="b-val" id="kpi-svc">0</div>
+          <div class="b-sub">Running operations</div>
+        </div>
+        <div class="b-card yellow">
+          <div class="b-lab">Priority 1 Status</div>
+          <div class="b-val" id="kpi-p1">0</div>
+          <div class="b-sub">Critical accounts</div>
+        </div>
+      </section>
+
+      <div class="grid-area">
+        <div class="acc-detail" id="accDetail">
+          <div class="det-hdr">
+             <div id="detBadge" style="margin-right:1rem"></div>
+             <h1 id="detTitle" style="font-size:1.4rem; font-weight:800;">Select an account</h1>
+             <div id="detStatus" style="margin-left:1rem"></div>
+          </div>
+          <div id="detBody">
+             <div style="text-align:center; padding:5rem; color:var(--text3)">
+                Click an account from the sidebar to view details.
+             </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const THEMES = { 'Africa': '#00a853', 'APAC': '#0076d0', 'LATAM': '#c47900', 'Europe': '#7c3aed' };
+    const DATA_STATIC = {"MTN_Ghana": {"id": 1, "key": "MTN_Ghana", "region": "Africa", "priority": "P1", "status": "LIVE", "operator": "37Million", "pos": 2, "custom": {"account_status": "LIVE", "act_retry": "", "act_retry?": "YES", "act_retry_period": "3 Days(3 Times/Day)", "april_2026": "100", "auto_renewal": "Yes", "billing": "SM(6D)", "billing_type": "SM(6D)", "fallback": "", "fallback?": "NA", "ivr": "5132", "ivr_shortcode": "523", "launch_date": "2021-12-01", "mode_of_act": "", "mode_of_promo": "OBD", "modes": "IVR", "modes_of_act": "SMS/USSD/WAP/APP", "operatorbase": "37Million", "price_point": "Daily: 0.2GHC;Weekly:0.51GHC;Monthly:1.2GHC", "price_points": "N/A", "priority": "P1", "renew_retry": "YES (MADAPI)", "renew_retry_period": "60Days", "rev_share": "0.3605", "revenue_share": "36%", "service": "Christianity", "service_name": "WCP", "service_status": "LIVE", "sms": "NA", "sms_consent": "", "sms_consent?": "NA", "sms_keyword": "To subscribe/START,send MCD to 523 or dial *175#.To deactivate/STOP,send STOP MCD to 523 or dial *175#", "sms_mt_from": "", "sms_mt_from?": "SM(6D)", "sms_shortcode": "NA", "ussd": "NA", "ussd_code": "*175#"}, "services": [{"id": 1, "account_id": 1, "name": "Christianity", "launch": "2019-01-01", "rs": 0.3605, "billing": "SM(6D)", "price": "Daily: 0.2GHC ; Weekly: 0.51GHC", "ivr": "523", "sms": "NA", "ussd": "*175#", "modes": "SMS/USSD/WAP/APP", "status": "LIVE"}, {"id": 2, "account_id": 1, "name": "Islamic", "launch": "2019-01-01", "rs": 0.3605, "billing": "SM(6D)", "price": "Daily: 0.2GHC ; Weekly: 0.55GHC", "ivr": "786", "sms": "NA", "ussd": "*175#", "modes": "SMS/USSD/WAP/APP", "status": "LIVE"}, {"id": 3, "account_id": 1, "name": "DreamTravel", "launch": "2021-10-01", "rs": 0.3605, "billing": "SM(6D)", "price": "Daily: 0.40GHC", "ivr": "NA", "sms": "NA", "ussd": "*175#", "modes": "WAP", "status": "LIVE"}, {"id": 4, "account_id": 1, "name": "DreamTravel Lite", "launch": "2025-02-18", "rs": 0.36, "billing": "SM(6D)", "price": "Daily: 20 pesawas", "ivr": "5234", "sms": "NA", "ussd": "*175#", "modes": "WAP/IVR", "status": "LIVE"}, {"id": 5, "account_id": 1, "name": "WCP", "launch": "2021-12-01", "rs": 0.3605, "billing": "SM(6D)", "price": "N/A", "ivr": "5132", "sms": "NA", "ussd": "NA", "modes": "IVR", "status": "LIVE"}]}, "Ethiotel_Ethiopia": {"id": 2, "key": "Ethiotel_Ethiopia", "region": "Africa", "priority": "P1", "status": "LIVE", "operator": "60Million", "pos": 0, "custom": {"account_status": "LIVE", "act_retry?": "Yes", "act_retry_period": "90 Days", "april_2026": "14619", "auto_renewal": "Yes", "billing": "Hybrid", "billing_type": "IN", "fallback?": "No", "ivr": "NA", "ivr_shortcode": "604", "launch_date": "2023-01-16", "mode_of_promo": "OBD", "modes": "SMS", "modes_of_act": "IVR/OBD/SMS", "operatorbase": "60Million", "price_point": "Daily:3 Birr,Weekly:15 Birr,Monthly:18 Birr", "price_points": "Daily: 2 Birr", "priority": "P1", "renew_retry": "Yes", "renew_retry_period": "90 Days", "rev_share": "0.36", "revenue_share": "36%", "service": "MagicVoice", "service_name": "XGames", "service_status": "LIVE", "sms": "9306", "sms_consent?": "No", "sms_keyword": "Sub: D,W,M\nUnsub: STOP", "sms_mt_from?": "BlackNGreen", "sms_shortcode": "604", "ussd": "No", "ussd_code": "No"}, "services": [{"id": 6, "account_id": 2, "name": "MagicVoice", "launch": "2023-01-01", "rs": 0.36, "billing": "IN", "price": "Daily: 3 Birr ; Weekly: 15 Birr", "ivr": "604", "sms": "604", "ussd": "No", "modes": "IVR/OBD/SMS", "status": "LIVE"}, {"id": 7, "account_id": 2, "name": "XGames", "launch": "2023-01-16", "rs": 0.36, "billing": "Hybrid", "price": "Daily: 2 Birr", "ivr": "NA", "sms": "9306", "ussd": "No", "modes": "SMS", "status": "LIVE"}]}, "BTC_Botswana": {"id": 3, "key": "BTC_Botswana", "region": "Africa", "priority": "P1", "status": "LIVE", "operator": "0.6 MN", "pos": 3, "custom": {"account_status": "LIVE", "act_retry?": "Yes", "act_retry_period": "60 days", "april_2026": "12532", "auto_renewal": "Yes", "billing": "IN", "billing_type": "IN", "fallback?": "yes", "ivr": "NA", "ivr_shortcode": "1190", "launch_date": "N/A", "mode_of_promo": "OBD/USSD Flash", "modes": "IVR/SMS/USSD/WAP", "modes_of_act": "IVR/SMS/USSD/WAP", "operatorbase": "0.6 MN", "price_point": "Daily fallback:0.5 BWP, Daily:1 BWP,Weekly:2 BWP,Monthly:5 BWP", "price_points": "N/A", "priority": "P1", "renew_retry": "Yes", "rev_share": "0", "revenue_share": "45%", "service": "Magic voice", "service_name": "Kitso", "service_status": "LIVE", "sms": "NA", "sms_consent?": "No", "sms_mt_from?": "BlackNGreen", "sms_shortcode": "1190", "ussd": "NA", "ussd_code": "*105*241#"}, "services": [{"id": 8, "account_id": 3, "name": "Magic voice", "launch": "2017-10-30", "rs": 0.45, "billing": "IN", "price": "Daily: 1 BWP ; Weekly: 2 BWP", "ivr": "1190", "sms": "1190", "ussd": "*105*241#", "modes": "IVR/SMS/USSD/WAP", "status": "LIVE"}, {"id": 9, "account_id": 3, "name": "Christianity", "launch": "2021-10-01", "rs": 0.45, "billing": "IN", "price": "Daily: 2 BWP ; Weekly: 5 BWP", "ivr": "1195", "sms": "1195", "ussd": "*105*242#", "modes": "IVR/SMS/USSD/WAP", "status": "LIVE"}, {"id": 10, "account_id": 3, "name": "Xgames", "launch": "2021-12-01", "rs": 0.45, "billing": "IN", "price": "Daily: 2 BWP ; Weekly: 8 BWP", "ivr": "16655", "sms": "16655", "ussd": "*105*243#", "modes": "IVR/SMS/USSD/WAP", "status": "LIVE"}, {"id": 73, "account_id": 3, "name": "Kitso", "launch": "N/A", "rs": 0.0, "billing": "IN", "price": "N/A", "ivr": "NA", "sms": "NA", "ussd": "NA", "modes": "", "status": "LIVE"}]}, "MTN_Nigeria_GA": {"id": 4, "key": "MTN_Nigeria_GA", "region": "Africa", "priority": "P2", "status": "LIVE", "operator": "75Mn", "pos": 4, "custom": {"account_status": "LIVE", "april_2026": "12132", "billing": "HML/ComViva", "ivr": "NA", "launch_date": "2022-08-10", "modes": "SMS/WEB", "price_points": "Monthly: N1500 ; Weekly: N500 ; Daily: N150", "rev_share": "0.4", "service_name": "GameArena", "service_status": "LIVE", "sms": "10035", "ussd": "NA"}, "services": [{"id": 11, "account_id": 4, "name": "GameArena", "launch": "2022-08-10", "rs": 0.4, "billing": "HML/ComViva", "price": "Monthly: N1500 ; Weekly: N500 ; Daily: N150", "ivr": "NA", "sms": "10035", "ussd": "NA", "modes": "SMS/WEB", "status": "LIVE"}]}, "MTN_Nigeria_MV": {"id": 5, "key": "MTN_Nigeria_MV", "region": "Africa", "priority": "P2", "status": "LIVE", "operator": "75Mn", "pos": 5, "custom": {"account_status": "LIVE", "billing": "IN", "ivr": "NA", "launch_date": "N/A", "modes": "IVR/SMS", "price_points": "N/A", "rev_share": "0.4", "service_name": "Magic Voice", "service_status": "LIVE", "sms": "NA", "ussd": "NA"}, "services": [{"id": 12, "account_id": 5, "name": "Magic Voice", "launch": "N/A", "rs": 0.4, "billing": "IN", "price": "N/A", "ivr": "NA", "sms": "NA", "ussd": "NA", "modes": "IVR/SMS", "status": "LIVE"}]}, "MTN_Nigeria_MB": {"id": 6, "key": "MTN_Nigeria_MB", "region": "Africa", "priority": "P2", "status": "LIVE", "operator": "75Mn", "pos": 6, "custom": {"account_status": "LIVE", "billing": "MSAP", "ivr": "NA", "launch_date": "2023-11-17", "modes": "SMS/WEB/USSD", "price_points": "Daily: 250\u00e2\u0082\u00a6 ; Weekly: 500\u00e2\u0082\u00a6 ; Monthly: 2000\u00e2\u0082\u00a6", "rev_share": "0.5", "service_name": "Mobibattle", "service_status": "LIVE", "sms": "7110", "ussd": "NA"}, "services": [{"id": 13, "account_id": 6, "name": "Mobibattle", "launch": "2023-11-17", "rs": 0.5, "billing": "MSAP", "price": "Daily: 250\u20a6 ; Weekly: 500\u20a6 ; Monthly: 2000\u20a6", "ivr": "NA", "sms": "7110", "ussd": "NA", "modes": "SMS/WEB/USSD", "status": "LIVE"}]}, "MTN_Cameroon": {"id": 7, "key": "MTN_Cameroon", "region": "Africa", "priority": "P1", "status": "LIVE", "operator": "12Million", "pos": 1, "custom": {"account_status": "LIVE", "act_retry?": "Yes(MADAPI)", "act_retry_period": "30 Days(5 Times/Day)", "april_2026": "10827", "auto_renewal": "Yes", "billing": "SM(Comviva)", "billing_type": "SM(Comviva)", "fallback?": "100 >> 50", "ivr": "NA", "ivr_shortcode": "8725", "launch_date": "2022-06-14", "mode_of_promo": "OBD ; WAP", "modes": "SMS/WAP/OBD", "modes_of_act": "IVR/SMS/WAP/OBD", "operatorbase": "12Million", "price_point": "WEEKLY: 100F ; 3DAYS:50F", "price_points": "Daily: 100F (FB: 50F>>25F)", "priority": "P1", "renew_retry": "Yes(MADAPI)", "renew_retry_period": "90 Days (7 Times/Day)", "rev_share": "0.5", "revenue_share": "40%", "service": "Magic Amb", "service_name": "XGames", "service_status": "LIVE", "sms": "8725", "sms_consent?": "No", "sms_keyword": "START/STOP to 8725", "sms_mt_from?": "SM(Comviva)", "sms_shortcode": "8725", "ussd": "*280*11#", "ussd_code": "NA"}, "services": [{"id": 14, "account_id": 7, "name": "Magic Amb", "launch": "2021-02-14", "rs": 0.4, "billing": "SM(Comviva)", "price": "WEEKLY: 100F ; 3DAYS: 50F", "ivr": "8725", "sms": "8725", "ussd": "NA", "modes": "IVR/SMS/WAP/OBD", "status": "LIVE"}, {"id": 15, "account_id": 7, "name": "Religious", "launch": "2015-04-01", "rs": 0.4, "billing": "SM(Comviva)", "price": "WEEKLY: 100F ; 3DAYS: 50F", "ivr": "8713", "sms": "8713", "ussd": "NA", "modes": "IVR/SMS/WAP/OBD", "status": "LIVE"}, {"id": 16, "account_id": 7, "name": "Islamic", "launch": "2020-05-15", "rs": 0.4, "billing": "SM(Comviva)", "price": "WEEKLY: 100F ; 3DAYS: 50F", "ivr": "8712", "sms": "8712", "ussd": "NA", "modes": "IVR/SMS/WAP/OBD", "status": "LIVE"}, {"id": 17, "account_id": 7, "name": "DreamTravel", "launch": "2020-02-12", "rs": 0.5, "billing": "SM(Comviva)", "price": "Daily: 100F (FB: 50F>>25F)", "ivr": "8424", "sms": "8424", "ussd": "*280*8#", "modes": "IVR/SMS/WAP/OBD", "status": "LIVE"}, {"id": 18, "account_id": 7, "name": "XGames", "launch": "2022-06-14", "rs": 0.5, "billing": "SM(Comviva)", "price": "Daily: 100F (FB: 50F>>25F)", "ivr": "NA", "sms": "8725", "ussd": "*280*11#", "modes": "SMS/WAP/OBD", "status": "LIVE"}]}, "MTN_Zambia": {"id": 8, "key": "MTN_Zambia", "region": "Africa", "priority": "P1", "status": "LIVE", "operator": "5Million", "pos": 7, "custom": {"account_status": "LIVE", "act_retry": "", "act_retry?": "YES", "act_retry_period": "30days", "april_2026": "7943", "auto_renewal": "YES", "billing": "SM(Comviva)", "billing_type": "SM(Comviva)", "fallback": "", "fallback?": "No", "ivr": "NA", "ivr_shortcode": "NA", "launch_date": "2024-02-22", "mode_of_act": "", "mode_of_promo": "SMS blast from MTN", "modes": "SMS/WEB", "modes_of_act": "SMS/USSD", "operatorbase": "5Million", "price_point": "Daily: K0.72", "price_points": "Daily: K2 ; Weekly: K6 ; Monthly: K22; Micro(Daily): 1 and 0.5 ; Fallback Flow: Monthly >> Weekly >> Daily >>Micro(Daily) ; Bundle Pack- Daily: K3 ; Weekly: K10 ; Monthly: K40", "priority": "P1", "renew_retry": "YES", "renew_retry_period": "90 Days", "rev_share": "0.5", "revenue_share": "40%", "service": "InfoServices", "service_name": "Mobibattle", "service_status": "LIVE", "sms": "699", "sms_consent": "", "sms_consent?": "No", "sms_keyword": "There are long list of keywords available.", "sms_mt_from": "", "sms_mt_from?": "ComViva", "sms_shortcode": "980", "ussd": "NA", "ussd_code": "*980#(SM)"}, "services": [{"id": 19, "account_id": 8, "name": "InfoServices", "launch": "2022-01-20", "rs": 0.4, "billing": "SM(Comviva)", "price": "Daily: K0.72", "ivr": "NA", "sms": "980", "ussd": "*980#", "modes": "SMS/USSD", "status": "LIVE"}, {"id": 20, "account_id": 8, "name": "Swipe&Win", "launch": "2022-04-18", "rs": 0.5, "billing": "SM(Comviva)", "price": "Daily: K2 ; Weekly: K6 ; Monthly: K22", "ivr": "NA", "sms": "585", "ussd": "NA", "modes": "SMS/WEB/WCP", "status": "LIVE"}, {"id": 21, "account_id": 8, "name": "Christian Life", "launch": "2022-10-14", "rs": 0.6, "billing": "SM(Comviva)", "price": "Daily: K0.30 ; Weekly: K1.5 ; Monthly: K6", "ivr": "NA", "sms": "665", "ussd": "*665#", "modes": "SMS/WEB/USSD", "status": "LIVE"}, {"id": 22, "account_id": 8, "name": "XGames", "launch": "2022-12-01", "rs": 0.5, "billing": "SM(Comviva)", "price": "Daily: K2 ; Weekly: K5 ; Monthly: K15", "ivr": "NA", "sms": "242", "ussd": "*242#", "modes": "SMS/WEB/USSD", "status": "LIVE"}, {"id": 23, "account_id": 8, "name": "Mobibattle", "launch": "2024-02-22", "rs": 0.5, "billing": "SM(Comviva)", "price": "Daily: K2 ; Weekly: K5 ; Monthly: K15", "ivr": "NA", "sms": "699", "ussd": "NA", "modes": "SMS/WEB", "status": "LIVE"}]}, "MTN_Uganda": {"id": 9, "key": "MTN_Uganda", "region": "Africa", "priority": "P1", "status": "LIVE", "operator": "22.8M", "pos": 8, "custom": {"account_status": "Live", "act_retry?": "No", "act_retry_period": "NA", "april_2026": "8127", "auto_renewal": "YES", "billing": "Hybrid", "billing_type": "Hybrid", "fallback?": "NO", "ivr": "NA", "ivr_shortcode": "NA", "launch_date": "2024-11-13", "mode_of_promo": "WAP", "modes": "WEB/WAP/SMS", "modes_of_act": "WEB/WAP/SMS", "operatorbase": "22.8M", "price_point": "DAILY: 500 ; WEEKLY: 2000 ; MONTHLY: 5000", "price_points": "Daily: 500UGX ; Weekly: 2000UGX ; Monthly: 5000UGX", "priority": "P1", "renew_retry": "YES(6times for 60Days)", "renew_retry_period": "60 Days", "rev_share": "0", "service": "Dream Travel", "service_name": "Dream Travel", "service_status": "LIVE", "sms": "NA", "sms_consent?": "NO", "sms_keyword": "NA", "sms_mt_from?": "BNG", "ussd": "NA", "ussd_code": "NA"}, "services": [{"id": 24, "account_id": 9, "name": "Dream Travel", "launch": "2024-11-13", "rs": 0.0, "billing": "Hybrid", "price": "Daily: 500UGX ; Weekly: 2000UGX ; Monthly: 5000UGX", "ivr": "NA", "sms": "NA", "ussd": "NA", "modes": "WEB/WAP/SMS", "status": "LIVE"}]}, "MTN_Congo": {"id": 10, "key": "MTN_Congo", "region": "Africa", "priority": "P3", "status": "LIVE", "operator": "2.6 million", "pos": 9, "custom": {"account_status": "LIVE", "act_retry?": "NA", "act_retry_period": "45Days", "april_2026": "249", "auto_renewal": "Yes", "billing": "SM(Comviva)", "billing_type": "SM(Comviva)", "fallback?": "No", "ivr": "NA", "ivr_shortcode": "320", "launch_date": "2023-06-24", "mode_of_promo": "NA", "modes": "NA", "modes_of_act": "IVR/WAP/USSD", "operatorbase": "2.6 million", "price_point": "Daily: 25FCFA ; Weekly: 100FCFA ; Monthly: 250FCFA", "price_points": "Daily: 50FCFA ; Weekly: 300FCFA", "priority": "P3", "renew_retry": "Yes(MADAPI)", "rev_share": "0", "revenue_share": "40%", "service": "Magic Amb", "service_name": "MobiBattle", "service_status": "LIVE", "sms": "NA", "sms_consent?": "No", "sms_keyword": "START/STOP to 320", "sms_mt_from?": "SM(Comviva)", "sms_shortcode": "NA", "ussd": "NA", "ussd_code": "*367878*3#,*367878*2#,*367878*1#"}, "services": [{"id": 25, "account_id": 10, "name": "Magic Amb", "launch": "2016-12-22", "rs": 0.4, "billing": "SM(Comviva)", "price": "Daily: 25FCFA ; Weekly: 100FCFA", "ivr": "320", "sms": "NA", "ussd": "*367878*3#", "modes": "IVR/WAP/USSD", "status": "LIVE"}, {"id": 26, "account_id": 10, "name": "Religious", "launch": "2015-04-09", "rs": 0.4, "billing": "SM(Comviva)", "price": "Daily: 30FCFA ; Weekly: 175FCFA", "ivr": "199", "sms": "NA", "ussd": "*125*1*4#", "modes": "IVR/WAP/USSD", "status": "LIVE"}, {"id": 27, "account_id": 10, "name": "MTN Gains", "launch": "2021-12-18", "rs": 0.4, "billing": "SM(Comviva)", "price": "Daily: 50FCFA", "ivr": "NA", "sms": "NA", "ussd": "*124*2#", "modes": "WEB/SMS", "status": "LIVE"}, {"id": 28, "account_id": 10, "name": "MobiBattle", "launch": "2023-06-24", "rs": 0.0, "billing": "SM(Comviva)", "price": "Daily: 50FCFA ; Weekly: 300FCFA", "ivr": "NA", "sms": "NA", "ussd": "NA", "modes": "NA", "status": "LIVE"}]}, "MTN_Ivory_Coast": {"id": 11, "key": "MTN_Ivory_Coast", "region": "Africa", "priority": "P1", "status": "LIVE", "operator": "14.6 Million", "pos": 10, "custom": {"account_status": "LIVE", "act_retry?": "No", "act_retry_period": "NA", "april_2026": "122", "auto_renewal": "Yes", "billing": "SM(6D)", "billing_type": "SM(6D)", "fallback?": "309 >> 103 >> 15", "ivr": "451", "ivr_shortcode": "455", "launch_date": "2021-02-21", "mode_of_promo": "OBD", "modes": "WEB/SMS/OBD", "modes_of_act": "IVR/OBD/SMS", "operatorbase": "14.6 Million", "price_point": "DAILY: 15 ; WEEKLY: 103 ; MONTHLY: 309", "price_points": "Weekly: 150 ; Monthly: 400", "priority": "P1", "renew_retry": "YES (MADAPI)", "renew_retry_period": "90Days", "rev_share": "0.35", "revenue_share": "35%", "service": "Christianity", "service_name": "MobiBattle", "service_status": "LIVE", "sms": "451", "sms_consent?": "No", "sms_keyword": "Ch-Monthly Sub-->MBIB, unsub--> UMBIB, Ch-Weekly Sub--> HBIB,  unsub-->UHBIB, Ch-Daily Sub-->JBIB, unsub-->UJBIB\u00c3\u0082\u00c2\u00a0to\u00c3\u0082\u00c2\u00a0455", "sms_mt_from?": "SM(6D)", "sms_shortcode": "455", "ussd": "NA", "ussd_code": "NA"}, "services": [{"id": 29, "account_id": 11, "name": "Christianity", "launch": "2014-04-01", "rs": 0.35, "billing": "SM(6D)", "price": "Daily: 15 ; Weekly: 103 ; Monthly: 309", "ivr": "455", "sms": "455", "ussd": "NA", "modes": "IVR/OBD/SMS", "status": "LIVE"}, {"id": 30, "account_id": 11, "name": "Islamic", "launch": "2014-05-01", "rs": 0.35, "billing": "SM(6D)", "price": "Daily: 15 ; Weekly: 103 ; Monthly: 309", "ivr": "456", "sms": "456", "ussd": "NA", "modes": "IVR/OBD/SMS", "status": "LIVE"}, {"id": 31, "account_id": 11, "name": "Magic voice", "launch": "2013-05-01", "rs": 0.35, "billing": "SM(6D)", "price": "Weekly: 100", "ivr": "450", "sms": "450", "ussd": "NA", "modes": "IVR/OBD/SMS", "status": "LIVE"}, {"id": 32, "account_id": 11, "name": "Learn English", "launch": "2016-04-15", "rs": 0.35, "billing": "SM(6D)", "price": "Daily: 15 ; Weekly: 103 ; Monthly: 309", "ivr": "458", "sms": "219", "ussd": "NA", "modes": "IVR/OBD/SMS", "status": "LIVE"}, {"id": 33, "account_id": 11, "name": "Swipe&win", "launch": "2022-01-01", "rs": 0.35, "billing": "SM(6D)", "price": "Weekly: 300", "ivr": "856", "sms": "856", "ussd": "NA", "modes": "IVR/OBD/SMS", "status": "LIVE"}, {"id": 34, "account_id": 11, "name": "MobiBattle", "launch": "2021-02-21", "rs": 0.35, "billing": "SM(6D)", "price": "Weekly: 150 ; Monthly: 400", "ivr": "451", "sms": "451", "ussd": "NA", "modes": "WEB/SMS/OBD", "status": "LIVE"}]}, "Ais_Thailand": {"id": 12, "key": "Ais_Thailand", "region": "Africa", "priority": "P2", "status": "LIVE", "operator": "N/A", "pos": 11, "custom": {"account_status": "LIVE", "billing": "IN", "ivr": "NA", "launch_date": "N/A", "modes": "SMS/WAP", "price_points": "N/A", "rev_share": "0.35", "service_name": "Magic Voice", "service_status": "LIVE", "sms": "NA", "ussd": "NA"}, "services": [{"id": 35, "account_id": 12, "name": "Magic Voice", "launch": "N/A", "rs": 0.35, "billing": "IN", "price": "N/A", "ivr": "NA", "sms": "NA", "ussd": "NA", "modes": "SMS/WAP", "status": "LIVE"}]}, "Tigo_Tanzania": {"id": 13, "key": "Tigo_Tanzania", "region": "Africa", "priority": "P2", "status": "LIVE", "operator": "N/A", "pos": 12, "custom": {"account_status": "LIVE", "april_2026": "106", "auto_renewal": "Yes", "billing": "IN", "billing_type": "SDP", "fallback?": "No", "ivr": "NA", "ivr_shortcode": "901656565", "launch_date": "N/A", "modes": "SMS/WAP", "operatorbase": "12 Million", "price_point": "99TSH@15Mins", "price_points": "N/A", "priority": "P3", "rev_share": "0.35", "revenue_share": "40%", "service": "Magicvoice", "service_name": "Magic Voice", "service_status": "LIVE", "sms": "901656565", "sms_consent?": "No", "sms_shortcode": "901656565", "ussd": "NA", "ussd_code": "NA"}, "services": [{"id": 36, "account_id": 13, "name": "Magic Voice", "launch": "N/A", "rs": 0.35, "billing": "IN", "price": "N/A", "ivr": "NA", "sms": "901656565", "ussd": "NA", "modes": "SMS/WAP", "status": "LIVE"}]}, "Vodacom_Tanzania": {"id": 14, "key": "Vodacom_Tanzania", "region": "Africa", "priority": "P1", "status": "LIVE", "operator": "13 Million", "pos": 13, "custom": {"account_status": "LIVE", "act_retry?": "YES", "act_retry_period": "90 days", "april_2026": "2979", "auto_renewal": "Yes", "billing": "ICG", "billing_type": "IN", "fallback?": "Yes", "ivr": "NA", "ivr_shortcode": "901767777", "launch_date": "2022-06-25", "mode_of_promo": "OBD", "modes": "WEB/SMS", "modes_of_act": "IVR/CCI/WEB", "operatorbase": "13 Million", "price_point": "Daily:99TSH (Fallback: 50,30,15)", "price_points": "Daily: 200TSH ; Weekly: 500TSH", "priority": "P1", "renew_retry": "YES", "rev_share": "0.4", "revenue_share": "35%", "service": "Magicvoice", "service_name": "Mobibattle", "service_status": "LIVE", "sms": "15907", "sms_consent?": "NO", "sms_keyword": "SUB:MV , UNSUB:STOP", "sms_mt_from?": "BNG", "sms_shortcode": "15362", "ussd": "NA", "ussd_code": "NA"}, "services": [{"id": 37, "account_id": 14, "name": "Magicvoice", "launch": "2016-05-01", "rs": 0.35, "billing": "IN", "price": "Daily: 99TSH (FB: 50,30,15)", "ivr": "901767777", "sms": "15362", "ussd": "NA", "modes": "IVR/CCI/WEB", "status": "LIVE"}, {"id": 38, "account_id": 14, "name": "Religious - Islamic", "launch": "2016-06-03", "rs": 0.35, "billing": "ICG", "price": "Daily: 100TSH (FB: 50,30,10)", "ivr": "901761234", "sms": "901761234", "ussd": "NA", "modes": "IVR/OBD", "status": "LIVE"}, {"id": 39, "account_id": 14, "name": "Swipe&Win", "launch": "2021-11-26", "rs": 0.35, "billing": "Middleware", "price": "Daily: 200TSH ; Weekly: 500TSH", "ivr": "NA", "sms": "15021", "ussd": "NA", "modes": "WEB/SMS", "status": "LIVE"}, {"id": 40, "account_id": 14, "name": "Mobibattle", "launch": "2022-06-25", "rs": 0.4, "billing": "ICG", "price": "Daily: 200TSH ; Weekly: 500TSH", "ivr": "NA", "sms": "15907", "ussd": "NA", "modes": "WEB/SMS", "status": "LIVE"}]}};
+    const FIELDS_STATIC = [{"id": 1, "key": "priority", "label": "Priority", "category": "account", "pos": 0, "visible": 1}, {"id": 2, "key": "status", "label": "Account Status", "category": "account", "pos": 2, "visible": 1}, {"id": 3, "key": "operator", "label": "OperatorBase", "category": "account", "pos": 3, "visible": 1}, {"id": 4, "key": "revenue", "label": "Revenue Figures", "category": "account", "pos": 4, "visible": 1}, {"id": 5, "key": "name", "label": "Service", "category": "service", "pos": -1, "visible": 1}, {"id": 6, "key": "launch", "label": "Launch Date", "category": "service", "pos": 6, "visible": 1}, {"id": 7, "key": "rs", "label": "Revenue Share", "category": "service", "pos": 7, "visible": 1}, {"id": 8, "key": "billing", "label": "Billing Type", "category": "service", "pos": 8, "visible": 1}, {"id": 9, "key": "sms_consent", "label": "SMS Consent?", "category": "account", "pos": 9, "visible": 1}, {"id": 10, "key": "fallback", "label": "Fallback?", "category": "account", "pos": 10, "visible": 1}, {"id": 11, "key": "auto_renewal", "label": "Auto Renewal", "category": "account", "pos": 11, "visible": 1}, {"id": 12, "key": "ivr", "label": "IVR ShortCode", "category": "service", "pos": 12, "visible": 1}, {"id": 13, "key": "ussd", "label": "USSD Code", "category": "service", "pos": 13, "visible": 1}, {"id": 14, "key": "sms", "label": "SMS ShortCode", "category": "service", "pos": 14, "visible": 1}, {"id": 15, "key": "price", "label": "Price point", "category": "service", "pos": 15, "visible": 1}, {"id": 16, "key": "modes", "label": "Modes of Act", "category": "service", "pos": 16, "visible": 1}, {"id": 17, "key": "mode_of_promo", "label": "Mode of Promo", "category": "service", "pos": 17, "visible": 1}, {"id": 18, "key": "act_retry", "label": "ACT RETRY?", "category": "account", "pos": 18, "visible": 1}, {"id": 19, "key": "renew_retry", "label": "RENEW RETRY", "category": "account", "pos": 19, "visible": 1}, {"id": 20, "key": "act_retry_period", "label": "ACT RETRY PERIOD", "category": "account", "pos": 20, "visible": 1}, {"id": 21, "key": "renew_retry_period", "label": "RENEW RETRY PERIOD", "category": "account", "pos": 21, "visible": 1}, {"id": 22, "key": "sms_mt_from", "label": "SMS MT FROM?", "category": "account", "pos": 22, "visible": 1}, {"id": 23, "key": "sms_keyword", "label": "SMS Keyword", "category": "account", "pos": 23, "visible": 1}, {"id": 24, "key": "service_status", "label": "Service status", "category": "service", "pos": 1, "visible": 1}];
+    let DATA = DATA_STATIC;
+    let FIELDS = FIELDS_STATIC;
+    let ACCS = Object.entries(DATA_STATIC).map(([key, val]) => ({ key, ...val }));
+    let CURRENT_ACC = null;
+
+    function getBadge(key, region) {
+      const initial = key.substring(0, 2).toUpperCase();
+      const clr = THEMES[region] || '#64748b';
+      return `<div class="acc-badge" style="background:${clr}">${initial}</div>`;
+    }
+
+    function setTheme(t) {
+      document.body.className = 'theme-' + t;
+      localStorage.setItem('corebook_theme', t);
+    }
+
+    function init() {
+      const savedTheme = localStorage.getItem('corebook_theme') || 'arctic';
+      setTheme(savedTheme);
+      updateBanner(); renderSideNav(); showOverview();
+    }
+
+    function loadData() { return; }
+
+    function updateBanner() {
+      const p1Count = ACCS.filter(a => a.priority === 'P1').length;
+      let svcCount = 0;
+      ACCS.forEach(a => svcCount += (a.services?.length || 0));
+
+      document.getElementById('kpi-acc').textContent = ACCS.length;
+      document.getElementById('kpi-svc').textContent = svcCount;
+      document.getElementById('kpi-p1').textContent = p1Count;
+      
+      document.getElementById('cnt-acc').textContent = ACCS.length;
+      document.getElementById('cnt-svc').textContent = svcCount;
+    }
+
+    function renderSideNav() {
+      const q = (document.getElementById('accSearch')?.value || '').toLowerCase();
+      const filtered = ACCS.filter(a => a.key.toLowerCase().includes(q));
+      const nav = document.getElementById('sideNav');
+
+      nav.innerHTML = filtered.map(a => `
+        <div class="nav-item ${CURRENT_ACC === a.key ? 'active' : ''}" onclick="selectAcc('${a.key}')">
+           <div class="nav-left">
+             ${getBadge(a.key, a.region)}
+             <span class="nav-name">${a.key.replace(/_/g, ' ')}</span>
+           </div>
+           <div class="pill" style="color:${a.priority === 'P1' ? 'var(--green)' : 'var(--text3)'}">${a.priority}</div>
+        </div>
+      `).join('');
+    }
+
+    function selectAcc(key) {
+      CURRENT_ACC = key;
+      const ovBtn = document.getElementById('hdr-overview');
+      if (ovBtn) {
+        ovBtn.style.background = 'var(--surface2)';
+        ovBtn.style.borderColor = 'var(--border)';
+      }
+      renderSideNav();
+      renderDetail(key);
+    }
+
+    function showOverview() {
+      CURRENT_ACC = null;
+      const ovBtn = document.getElementById('hdr-overview');
+      if (ovBtn) {
+        ovBtn.style.background = 'var(--blue)15';
+        ovBtn.style.borderColor = 'var(--blue)';
+      }
+      renderSideNav();
+      
+      const countries = [...new Set(ACCS.map(a => a.key.split('_')[1]))].length;
+      const live = ACCS.filter(a => a.status === 'LIVE').length;
+      const p1 = ACCS.filter(a => a.priority === 'P1').length;
+      
+      // Group by priority
+      const pCounts = { P1:0, P2:0, P3:0 };
+      ACCS.forEach(a => { if(pCounts[a.priority] !== undefined) pCounts[a.priority]++; });
+
+      document.getElementById('detBadge').innerHTML = '🌍';
+      document.getElementById('detTitle').textContent = 'Africa Regional Overview';
+      document.getElementById('detStatus').innerHTML = `<span class="status-badge" style="background:var(--blue)15; color:var(--blue)">Operational Hub</span>`;
+
+      document.getElementById('detBody').innerHTML = `
+        <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:1.5rem; margin-bottom:2rem;">
+           <div class="sec" style="margin-bottom:0; text-align:center;">
+              <div style="font-size:0.6rem; color:var(--text3); text-transform:uppercase;">Live Accounts</div>
+              <div style="font-size:2rem; font-weight:800; color:var(--green)">${live}</div>
+           </div>
+           <div class="sec" style="margin-bottom:0; text-align:center;">
+              <div style="font-size:0.6rem; color:var(--text3); text-transform:uppercase;">Critical (P1)</div>
+              <div style="font-size:2rem; font-weight:800; color:var(--purple)">${p1}</div>
+           </div>
+           <div class="sec" style="margin-bottom:0; text-align:center;">
+              <div style="font-size:0.6rem; color:var(--text3); text-transform:uppercase;">Unique Markets</div>
+              <div style="font-size:2rem; font-weight:800; color:var(--blue)">${countries}</div>
+           </div>
+        </div>
+
+        <div class="sec">
+           <div style="font-size:0.75rem; font-weight:800; color:var(--text3); text-transform:uppercase; margin-bottom:1.5rem;">Regional Health & Priority</div>
+           <div style="display:flex; gap:1rem; height:40px;">
+              <div style="flex:${pCounts.P1}; background:var(--green); border-radius:8px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:0.7rem; font-weight:800;">P1 (${pCounts.P1})</div>
+              <div style="flex:${pCounts.P2}; background:var(--blue); border-radius:8px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:0.7rem; font-weight:800;">P2 (${pCounts.P2})</div>
+              <div style="flex:${pCounts.P3}; background:var(--yellow); border-radius:8px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:0.7rem; font-weight:800;">P3 (${pCounts.P3})</div>
+           </div>
+        </div>
+
+        <div class="sec">
+           <div style="font-size:0.75rem; font-weight:800; color:var(--text3); text-transform:uppercase; margin-bottom:1.5rem;">Quick Account Status</div>
+           <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap:1rem;">
+              ${ACCS.map(a => `
+                <div onclick="selectAcc('${a.key}')" style="background:var(--surface2); padding:1rem; border-radius:12px; cursor:pointer; border:1px solid var(--border); transition:0.2s;" onmouseover="this.style.borderColor='var(--green)'" onmouseout="this.style.borderColor='var(--border)'">
+                   <div style="font-size:0.8rem; font-weight:800;">${a.key.replace(/_/g, ' ')}</div>
+                   <div style="font-size:0.55rem; color:${a.status === 'LIVE' ? 'var(--green)' : 'var(--yellow)'}; text-transform:uppercase; font-weight:800; margin-top:0.4rem;">${a.status}</div>
+                </div>
+              `).join('')}
+           </div>
+        </div>
+      `;
+    }
+
+    function renderDetail(key) {
+      const a = DATA[key];
+      const body = document.getElementById('detBody');
+      const status = a.status || 'LIVE';
+      const clrStatus = status === 'LIVE' ? '#00a853' : (status === 'TERMINATED' ? '#c0392b' : '#c47900');
+      
+      document.getElementById('detBadge').innerHTML = getBadge(key, a.region);
+      document.getElementById('detTitle').textContent = key.replace(/_/g, ' ');
+      document.getElementById('detStatus').innerHTML = `<span class="status-badge" style="background:${clrStatus}15; color:${clrStatus}">${status}</span>`;
+
+      const visibleFields = FIELDS.filter(f => {
+        if (f.visible === 0) return false;
+        if (['status', 'priority', 'revenue'].includes(f.key)) return false;
+        return true;
+      }).sort((a, b) => a.pos - b.pos);
+
+      body.innerHTML = `
+        <div class="sec" style="padding: 0; overflow-x: auto;">
+           <table class="svc-tbl">
+              <thead>
+                <tr>
+                  ${visibleFields.map(f => `<th>${f.label}</th>`).join('')}
+                </tr>
+              </thead>
+              <tbody>
+                ${(a.services || []).map(s => `
+                  <tr>
+                    ${visibleFields.map(f => {
+                      let val = (f.category === 'account') ? (a[f.key] ?? a.custom?.[f.key] ?? '—') : (s[f.key] ?? s.custom?.[f.key] ?? a.custom?.[f.key] ?? '—');
+                      
+                      // Price Point Fix
+                      if (f.key === 'price' && a.custom?.price_points && a.custom.price_points.includes(String(val))) {
+                        val = a.custom.price_points;
+                      }
+
+                      // Service Column (2 lines)
+                      if (f.key === 'name') {
+                        return `<td>
+                          <div style="font-weight:800; color:var(--text);">${val}</div>
+                          <div style="font-size:0.6rem; color:var(--text3); text-transform:uppercase; margin-top:2px;">${key.replace(/_/g, ' ')}</div>
+                        </td>`;
+                      }
+
+                      // Status Badge
+                      if (f.key === 'service_status') {
+                        const sStatus = s.status || 'LIVE';
+                        let clr = sStatus === 'LIVE' ? '#00a853' : (sStatus === 'TERMINATED' ? '#c0392b' : '#c47900');
+                        return `<td><span class="status-badge" style="background:${clr}15; color:${clr}">${sStatus}</span></td>`;
+                      }
+                      
+                      const isLong = String(val).length > 30;
+                      return `<td style="${isLong ? 'white-space: normal; min-width: 200px; font-size:0.75rem;' : ''}">${val}</td>`;
+                    }).join('')}
+                  </tr>
+                `).join('')}
+              </tbody>
+           </table>
+        </div>
+        
+      `;
+    }
+
+    async function doLogin() {
+      const user = document.getElementById('loginUser').value;
+      const pass = document.getElementById('loginPass').value;
+      const r = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: user, password: pass })
+      });
+      const d = await r.json();
+      if (r.ok) {
+        localStorage.setItem('corebook_token', d.token);
+        location.reload();
+      } else {
+        document.getElementById('loginErr').textContent = d.message || 'Login failed';
+      }
+    }
+
+    function logout() { localStorage.removeItem('corebook_token'); location.reload(); }
+    
+    init();
+  </script>
+</body>
+</html>

@@ -465,7 +465,7 @@
                 ${(a.services || []).map(s => `
                   <tr>
                     ${visibleFields.map(f => {
-                      let rawVal = (f.category === 'account') ? (a[f.key] || a.custom?.[f.key] || '—') : (s[f.key] || s.custom?.[f.key] || a.custom?.[f.key] || '—');
+                      let rawVal = (f.category === 'account') ? (a[f.key] || a.custom?.[f.key] || a.custom?.[f.key + '?'] || '—') : (s[f.key] || s.custom?.[f.key] || a.custom?.[f.key] || a.custom?.[f.key + '?'] || '—');
                       if (rawVal === '') rawVal = '—';
                       let val = rawVal;
                       
